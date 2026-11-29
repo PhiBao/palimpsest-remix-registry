@@ -17,6 +17,9 @@
 - `gnokey query vm/qrender -data '<registry>:' -remote $PALIMPSEREST_RPC` returns the catalog Markdown.
 - `.env` sets `PALIMPSEREST_REGISTRY` to the deployed realm path.
 
+## Live proof (T19)
+See `docs/onyx-demo.md`: registered work id 1, fee 1000 ugnot, child `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/onyxfork`, real fee-forward tx `3eVAkykeCj9FfdEuGpspr2Yoe02R+STXC7Ht29lBc8Q=` at height 1502085, verifier all-PASS from public RPC.
+
 ## Testnet-reset runbook
 Onyx may reset at any time (event disclosure). If a deployed path stops resolving:
 1. Confirm with `gnokey query vm/qfile -data '<path>' -remote $PALIMPSEREST_RPC`.
