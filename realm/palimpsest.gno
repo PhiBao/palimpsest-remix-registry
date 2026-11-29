@@ -320,7 +320,7 @@ func svgImage(svg string) string {
 func renderCatalog() string {
 	out := "# Palimpsest — the remix register\n\n" +
 		"Fork a live realm in one command. The original author stays credited — and gets paid.\n\n" +
-		"| № | Work | Maker | Forks | Fee |\n|---|---|---|---|---|\n"
+		"## Accession register\n\n"
 	count := 0
 	for i := int64(1); i < nextWork; i++ {
 		w, ok := works[i]
@@ -328,15 +328,15 @@ func renderCatalog() string {
 			continue
 		}
 		count++
-		out += "| " + n2s(w.ID) + " | " + pageLink("w/"+n2s(w.ID), w.Title) +
-			" | `" + lineage.Short(w.Owner) + "` | " + n2s(int64(len(children[i]))) +
-			" | " + n2s(w.Fee) + " ugnot |\n"
+		out += "**№ " + n2s(w.ID) + " — " + pageLink("w/"+n2s(w.ID), w.Title) + "**\n\n" +
+			lineage.Short(w.Owner) + " · " + n2s(int64(len(children[i]))) + " fork(s) · " +
+			n2s(w.Fee) + " ugnot fee\n\n"
 	}
 	if count == 0 {
-		return out + "\n_No works registered yet._\n\nRegister the first:\n\n" +
+		return out + "_No works registered yet._\n\nRegister the first:\n\n" +
 			"```sh\npalifork register-work --parent <deployed-realm-path> --title 'Title'\n```\n"
 	}
-	return out + "\n" + pageLink("", "Home") + " · " + lineage.Short(selfPath) + "\n"
+	return out + "Registry: `" + lineage.Short(selfPath) + "`\n"
 }
 
 func renderWork(workID int64) string {
@@ -349,22 +349,20 @@ func renderWork(workID int64) string {
 		kids = append(kids, forks[fid])
 	}
 	out := "# Work № " + n2s(w.ID) + " — " + xe(w.Title) + "\n\n" +
-		"| | |\n|---|---|\n" +
-		"| Maker | `" + w.Owner + "` |\n" +
-		"| Medium | " + xe(w.Medium) + " |\n" +
-		"| Registered | block " + n2s(w.Height) + " |\n" +
-		"| Fork fee | " + n2s(w.Fee) + " ugnot |\n" +
-		"| Source | `" + w.Path + "` |\n" +
-		"| Manifest | " + xe(w.Files) + " |\n\n" +
+		"**Maker** `" + w.Owner + "`\n\n" +
+		"**Medium** " + xe(w.Medium) + "\n\n" +
+		"**Registered** block " + n2s(w.Height) + "\n\n" +
+		"**Fork fee** " + n2s(w.Fee) + " ugnot\n\n" +
+		"**Source** `" + w.Path + "`\n\n" +
+		"**Manifest** " + xe(w.Files) + "\n\n" +
 		"## Exhibition history\n\n"
 	if len(kids) == 0 {
 		out += "_No forks registered yet._\n\n"
 	} else {
-		out += "| Fork | Derivative | Forker | Fee |\n|---|---|---|---|\n"
 		for _, f := range kids {
-			out += "| " + pageLink("f/"+n2s(f.ID), "№"+n2s(f.ID)) +
-				" | `" + f.ChildPath + "` | `" + lineage.Short(f.Forker) +
-				"` | " + n2s(f.FeePaid) + " ugnot |\n"
+			out += "- " + pageLink("f/"+n2s(f.ID), "Fork №"+n2s(f.ID)) +
+				" — `" + lineage.Short(f.ChildPath) + "` by `" + lineage.Short(f.Forker) +
+				"` · " + n2s(f.FeePaid) + " ugnot\n"
 		}
 		out += "\n"
 	}
@@ -382,13 +380,12 @@ func renderFork(forkID int64) string {
 	}
 	badge := lineage.AttributionBadgeSVG("Fork №"+n2s(f.ID), f.ParentPath, f.Forker, n2s(f.ID))
 	return "# Fork receipt № " + n2s(f.ID) + "\n\n" +
-		"| | |\n|---|---|\n" +
-		"| Parent | `" + f.ParentPath + "` |\n" +
-		"| Derivative | `" + f.ChildPath + "` |\n" +
-		"| Forker | `" + f.Forker + "` |\n" +
-		"| Source hash | `" + f.Hash + "` |\n" +
-		"| Fee forwarded | " + n2s(f.FeePaid) + " ugnot |\n" +
-		"| Recorded at | block " + n2s(f.Height) + " |\n\n" +
+		"**Parent** `" + f.ParentPath + "`\n\n" +
+		"**Derivative** `" + f.ChildPath + "`\n\n" +
+		"**Forker** `" + f.Forker + "`\n\n" +
+		"**Source hash** `" + f.Hash + "`\n\n" +
+		"**Fee forwarded** " + n2s(f.FeePaid) + " ugnot\n\n" +
+		"**Recorded at** block " + n2s(f.Height) + "\n\n" +
 		"![attribution](data:image/svg+xml;base64," +
 		base64.StdEncoding.EncodeToString([]byte(badge)) + ")\n\n" +
 		"## Verify independently\n\n```sh\npython3 scripts/verify.py --child " + f.ChildPath +
