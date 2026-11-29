@@ -42,6 +42,7 @@ var (
 	works     = map[int64]*Work{}
 	workIDs   = map[string]int64{}
 	forks     = map[int64]*Fork{}
+	forkIDs   = map[string]int64{}
 	children  = map[int64][]int64{}
 	nextWork  int64 = 1
 	nextFork  int64 = 1
@@ -166,6 +167,7 @@ func RegisterFork(cur realm, parentPath, childPath, sourceHash string) int64 {
 		Forker: forker, Hash: sourceHash, FeePaid: sent, Height: runtime.ChainHeight(),
 	}
 	children[workID] = append(children[workID], id)
+	forkIDs[childPath] = id
 	chain.Emit("ForkRegistered", "id", strconv.FormatInt(id, 10),
 		"parent", parentPath, "child", childPath, "hash", sourceHash,
 		"fee", strconv.FormatInt(sent, 10))
@@ -183,4 +185,90 @@ func ForkOf(id int64) *Fork {
 		ChildPath: f.ChildPath, Forker: f.Forker, Hash: f.Hash,
 		FeePaid: f.FeePaid, Height: f.Height,
 	}
+}
+
+func n2s(n int64) string { return strconv.FormatInt(n, 10) }
+
+func workObject(w *Work) string {
+	return "{\"id\":" + n2s(w.ID) + ",\"path\":" + jq(w.Path) +
+		",\"owner\":" + jq(w.Owner) + ",\"title\":" + jq(w.Title) +
+		",\"medium\":" + jq(w.Medium) + ",\"fee\":" + n2s(w.Fee) +
+		",\"files\":" + jq(w.Files) + ",\"height\":" + n2s(w.Height) + "}"
+}
+
+func forkObject(f *Fork) string {
+	return "{\"id\":" + n2s(f.ID) + ",\"work_id\":" + n2s(f.WorkID) +
+		",\"parent\":" + jq(f.ParentPath) + ",\"child\":" + jq(f.ChildPath) +
+		",\"forker\":" + jq(f.Forker) + ",\"hash\":" + jq(f.Hash) +
+		",\"fee\":" + n2s(f.FeePaid) + ",\"height\":" + n2s(f.Height) + "}"
+}
+
+// WorkJSON returns one work as JSON, or "" when the id is unknown.
+func WorkJSON(workID int64) string {
+	w, ok := works[workID]
+	if !ok {
+		return ""
+	}
+	return workObject(w)
+}
+
+// ForkJSON returns one fork receipt as JSON, or "" when the id is unknown.
+func ForkJSON(forkID int64) string {
+	f, ok := forks[forkID]
+	if !ok {
+		return ""
+	}
+	return forkObject(f)
+}
+
+// CatalogJSON returns a JSON array of work summaries with live fork counts.
+func CatalogJSON() string {
+	out := ""
+	for i := int64(1); i < nextWork; i++ {
+		w, ok := works[i]
+		if !ok {
+			continue
+		}
+		if out != "" {
+			out += ","
+		}
+		out += "{\"id\":" + n2s(w.ID) + ",\"path\":" + jq(w.Path) +
+			",\"title\":" + jq(w.Title) + ",\"owner\":" + jq(w.Owner) +
+			",\"fee\":" + n2s(w.Fee) + ",\"forks\":" + n2s(int64(len(children[i]))) + "}"
+	}
+	return "[" + out + "]"
+}
+
+// ChildrenJSON returns a JSON array of fork receipts for a work.
+func ChildrenJSON(workID int64) string {
+	out := ""
+	if _, ok := works[workID]; !ok {
+		return "[]"
+	}
+	for _, fid := range children[workID] {
+		if out != "" {
+			out += ","
+		}
+		out += forkObject(forks[fid])
+	}
+	return "[" + out + "]"
+}
+
+// LineageJSON returns the registered lineage of a child realm as JSON.
+func LineageJSON(childPath string) string {
+	id, ok := forkIDs[childPath]
+	if !ok {
+		return ""
+	}
+	f := forks[id]
+	return "{\"fork\":" + forkObject(f) + ",\"work\":" + workObject(works[f.WorkID]) + "}"
+}
+
+// FilesOf returns the author-supplied file manifest, or "" when unregistered.
+func FilesOf(workPath string) string {
+	id, ok := workIDs[workPath]
+	if !ok {
+		return ""
+	}
+	return works[id].Files
 }

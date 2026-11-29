@@ -16,6 +16,7 @@ func resetState() {
 	works = map[int64]*Work{}
 	workIDs = map[string]int64{}
 	forks = map[int64]*Fork{}
+	forkIDs = map[string]int64{}
 	children = map[int64][]int64{}
 	nextWork = 1
 	nextFork = 1
@@ -285,4 +286,60 @@ func TestRegisterForkRejectsUnknownParent(cur realm, t *testing.T) {
 	urequire.AbortsWithMessage(t, cur, "palimpsest: unknown parent work", func() {
 		RegisterFork(cross(cur), "gno.land/r/"+testAddr+"/missing", "gno.land/r/"+forker.String()+"/remix/v1", hashA)
 	})
+}
+
+func setupRegisteredFork(cur realm) (string, string) {
+	resetState()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("jsonforker")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "JSON \"Parent\"", "Gno realm", "parent.gno,second.gno")
+	SetTerms(cross(cur), parent, 7)
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 7}})
+	fundRealm()
+	RegisterFork(cross(cur), parent, child, hashA)
+	return parent, child
+}
+
+func TestJSONReads(cur realm, t *testing.T) {
+	defer resetState()
+	parent, child := setupRegisteredFork(cur)
+	wj := WorkJSON(1)
+	if !strings.Contains(wj, "\"title\":\"JSON \\\"Parent\\\"\"") || !strings.Contains(wj, "\"fee\":7") {
+		t.Fatalf("unexpected work JSON: %s", wj)
+	}
+	fj := ForkJSON(1)
+	if !strings.Contains(fj, "\"child\":") || !strings.Contains(fj, "\"hash\":\"") || !strings.Contains(fj, "\"fee\":7") {
+		t.Fatalf("unexpected fork JSON: %s", fj)
+	}
+	cj := CatalogJSON()
+	if !strings.HasPrefix(cj, "[{") || !strings.Contains(cj, "\"forks\":1") {
+		t.Fatalf("unexpected catalog JSON: %s", cj)
+	}
+	ch := ChildrenJSON(1)
+	if !strings.Contains(ch, "\"id\":1") || !strings.Contains(ch, child) {
+		t.Fatalf("unexpected children JSON: %s", ch)
+	}
+	lj := LineageJSON(child)
+	if !strings.Contains(lj, "\"fork\":") || !strings.Contains(lj, "\"work\":") || !strings.Contains(lj, parent) {
+		t.Fatalf("unexpected lineage JSON: %s", lj)
+	}
+	if FilesOf(parent) != "parent.gno,second.gno" {
+		t.Fatal("file manifest must round-trip")
+	}
+}
+
+func TestJSONUnknowns(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	if WorkJSON(999) != "" || ForkJSON(999) != "" || LineageJSON("gno.land/r/x/y") != "" {
+		t.Fatal("unknown records must return empty strings")
+	}
+	if CatalogJSON() != "[]" || ChildrenJSON(999) != "[]" || FilesOf("gno.land/r/x/y") != "" {
+		t.Fatal("empty catalog/children/files must be well-formed")
+	}
 }
