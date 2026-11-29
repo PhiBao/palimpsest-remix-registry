@@ -175,13 +175,14 @@ func RegisterFork(cur realm, parentPath, childPath, sourceHash string) int64 {
 	return id
 }
 
-// ForkOf is a plain read for tools; returns nil when unknown.
-func ForkOf(id int64) *Fork {
+// ForkOf is a plain read returning a value copy (never an aliased pointer).
+// Unknown ids return the zero value.
+func ForkOf(id int64) Fork {
 	f, ok := forks[id]
 	if !ok {
-		return nil
+		return Fork{}
 	}
-	return &Fork{
+	return Fork{
 		ID: f.ID, WorkID: f.WorkID, ParentPath: f.ParentPath,
 		ChildPath: f.ChildPath, Forker: f.Forker, Hash: f.Hash,
 		FeePaid: f.FeePaid, Height: f.Height,
