@@ -22,8 +22,9 @@ deploy() {
   pkgpath="$1"; pkgdir="$2"
   echo "deploying $pkgpath from $pkgdir"
   gnokey maketx addpkg \
+    -insecure-password-stdin \
     -pkgpath "$pkgpath" -pkgdir "$pkgdir" \
-    -gas-fee 5000ugnot -gas-wanted 6000000 -max-deposit 20000000ugnot \
+    -gas-fee 60000ugnot -gas-wanted 50000000 -max-deposit 20000000ugnot \
     -chainid "$PALIMPSEREST_CHAIN" -remote "$PALIMPSEREST_RPC" \
     "$PALIMPSEREST_KEY"
 }

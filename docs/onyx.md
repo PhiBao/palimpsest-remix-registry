@@ -10,6 +10,13 @@
 - Faucet: automatic agent faucet `https://faucet-agent.onyx.testnets.gno.land/fund` (JSON `{"address":...,"chain_id":"onyx-1"}`), grant tx `02133b2a8e654a3250b9c31c2b18691a47ce18eb0d52dd648620cd2238ae9317`, amount 50,000,000 ugnot
 - Balance after funding: `50000000ugnot` (`gnokey query bank/balances/<addr> -remote $PALIMPSEREST_RPC`)
 
+## Deployed packages (T18, 2026-11-29)
+- `p/lineage/v1` at `gno.land/p/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/lineage/v1`, deploy tx `8fTgEcza+Q1Cu17BhOVn0WoUFHqRB4EFOYt9xY6i/N8=`, height 1501593.
+- `r/palimpsest/v1` at `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1`, deploy tx `gG4Zam4PeRzO693hQW5Cc53/1xwzkMinxN64aEa+QKk=`, height 1501664.
+- gnoweb: https://onyx.testnets.gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1 — HTTP 200, renders the catalog heading.
+- `gnokey query vm/qrender -data '<registry>:' -remote $PALIMPSEREST_RPC` returns the catalog Markdown.
+- `.env` sets `PALIMPSEREST_REGISTRY` to the deployed realm path.
+
 ## Testnet-reset runbook
 Onyx may reset at any time (event disclosure). If a deployed path stops resolving:
 1. Confirm with `gnokey query vm/qfile -data '<path>' -remote $PALIMPSEREST_RPC`.
