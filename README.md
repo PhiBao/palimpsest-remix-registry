@@ -1,3 +1,5 @@
+<img src="assets/mark.svg" alt="Palimpsest layered-page mark" width="56">
+
 # Palimpsest
 
 **Fork a live Gno realm in one command — the original author stays credited, and gets paid.**

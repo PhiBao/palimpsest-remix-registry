@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Palimpsest layered-page mark">
+  <rect width="64" height="64" fill="#F7F3EA"/>
+  <rect x="9" y="15" width="34" height="38" fill="none" stroke="#D8CFBC" stroke-width="2"/>
+  <rect x="15" y="11" width="34" height="38" fill="#F7F3EA" stroke="#1A1611" stroke-width="2"/>
+  <path d="M43 11 L49 17 L43 17 Z" fill="#1A1611"/>
+  <rect x="21" y="7" width="34" height="38" fill="#F7F3EA" stroke="#1A1611" stroke-width="2"/>
+  <path d="M49 7 L55 13 L49 13 Z" fill="#7A2E2E"/>
+  <rect x="21" y="7" width="4" height="38" fill="#7A2E2E"/>
+  <text x="27" y="31" font-family="Georgia,serif" font-size="18" fill="#1A1611">P</text>
+</svg>
