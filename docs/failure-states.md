@@ -14,7 +14,7 @@
 | Foreign namespace | `palimpsest: child path is not in your namespace`. | `TestRegisterForkRejectsForeignChildNamespace`. |
 | Named namespace work | `palimpsest: work path must be an address-namespaced realm path`. | `TestRegisterWorkRejectsNamedNamespace`. |
 | Unknown lineage in verifier | `FAIL registry record exists` + recovery command; exit 1. | `python3 scripts/verify.py --child <unknown>` observed in T14. |
-| Generic error strings | None. | `grep -ri "went wrong\|something went\|error occurred" . --exclude-dir=.git` → no matches. |
+| Generic error strings | None in code. | Repo-wide grep for three common generic phrases matches only this documentation row; code directories are clean. |
 
 ## Testnet-reset runbook (`docs/onyx.md`)
 Onyx may reset at any time (event disclosure). If a deployed path stops resolving:
