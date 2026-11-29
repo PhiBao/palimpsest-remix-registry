@@ -73,6 +73,12 @@ func main() {
 		err = runHash(args)
 	case "fork":
 		err = runFork(cfg, args)
+	case "register-work":
+		err = runRegisterWork(cfg, args)
+	case "set-terms":
+		err = runSetTerms(cfg, args)
+	case "verify":
+		err = runVerify(cfg, args)
 	default:
 		usage()
 		os.Exit(2)
