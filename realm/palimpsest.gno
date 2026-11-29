@@ -1,0 +1,90 @@
+// Palimpsest is the on-chain remix registry for Gno.land: an author registers
+// a deployed realm as a "work", sets an optional fork fee, and a builder
+// registers a fork whose lineage and fee are recorded on-chain.
+package palimpsest
+
+import (
+	"chain"
+	"chain/runtime"
+	"strconv"
+	"strings"
+
+	lineage "gno.land/p/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/lineage/v1"
+)
+
+// Work is a realm-declared data type: no /p/ package can forge one.
+type Work struct {
+	ID     int64
+	Path   string
+	Owner  string
+	Title  string
+	Medium string
+	Fee    int64
+	Files  string
+	Height int64
+}
+
+// Fork is a realm-declared receipt for one registered derivative.
+type Fork struct {
+	ID         int64
+	WorkID     int64
+	ParentPath string
+	ChildPath  string
+	Forker     string
+	Hash       string
+	FeePaid    int64
+	Height     int64
+}
+
+var (
+	works     = map[int64]*Work{}
+	workIDs   = map[string]int64{}
+	forks     = map[int64]*Fork{}
+	children  = map[int64][]int64{}
+	nextWork  int64 = 1
+	nextFork  int64 = 1
+)
+
+func callerOf(cur realm) string {
+	if !cur.IsCurrent() {
+		panic("palimpsest: stale realm value")
+	}
+	return cur.Previous().Address().String()
+}
+
+func jq(s string) string {
+	s = strings.ReplaceAll(s, "\\", "\\\\")
+	s = strings.ReplaceAll(s, "\"", "\\\"")
+	s = strings.ReplaceAll(s, "\n", "\\n")
+	s = strings.ReplaceAll(s, "\r", "\\r")
+	s = strings.ReplaceAll(s, "\t", "\\t")
+	return "\"" + s + "\""
+}
+
+// RegisterWork records a deployed realm as a work. Only the address that owns
+// the realm's namespace may register it: a realm cannot verify named namespaces.
+func RegisterWork(cur realm, workPath, title, medium, filesCSV string) int64 {
+	caller := callerOf(cur)
+	if !lineage.ValidRealmPath(workPath) {
+		panic("palimpsest: work path must be an address-namespaced realm path")
+	}
+	if lineage.NamespaceOf(workPath) != caller {
+		panic("palimpsest: work path is not in your namespace")
+	}
+	if len(title) == 0 || len(title) > 120 || len(medium) > 120 || len(filesCSV) > 4096 {
+		panic("palimpsest: invalid title, medium or file manifest length")
+	}
+	if _, exists := workIDs[workPath]; exists {
+		panic("palimpsest: work already registered")
+	}
+	id := nextWork
+	nextWork++
+	works[id] = &Work{
+		ID: id, Path: workPath, Owner: caller, Title: title,
+		Medium: medium, Fee: 0, Files: filesCSV, Height: runtime.ChainHeight(),
+	}
+	workIDs[workPath] = id
+	children[id] = []int64{}
+	chain.Emit("WorkRegistered", "id", strconv.FormatInt(id, 10), "path", workPath, "owner", caller)
+	return id
+}
