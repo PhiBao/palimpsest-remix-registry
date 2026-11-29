@@ -128,7 +128,8 @@ func runFork(cfg config, args []string) error {
 
 	listing, err := QFile(cfg.RPC, parent, "")
 	if err != nil {
-		return fmt.Errorf("enumerate parent source: %w", err)
+		return fmt.Errorf("cannot read parent source at %s (expected a deployed realm path without render args). Check it in gnoweb at %s/r/%s, then retry palifork fork: %w",
+			parent, publicWeb(cfg.RPC), strings.TrimPrefix(parent, "gno.land"), err)
 	}
 	names := strings.Fields(listing)
 	files := map[string][]byte{}
@@ -185,14 +186,16 @@ func runFork(cfg config, args []string) error {
 	fmt.Printf("2/3 deploying %s from %s\n", child, dir)
 	out, err := GnokeyAddPkg(cfg.RPC, cfg.Chain, cfg.Key, cfg.Pass, child, dir)
 	if err != nil {
-		return fmt.Errorf("deploy failed: %w\n%s", err, out)
+		return fmt.Errorf("addpkg failed for %s (check faucet balance with `gnokey query bank/balances/<your-address> -remote %s`, and confirm PALIMPSEREST_CHAIN matches the node). Recovery: retry palifork fork. %w\n%s",
+			child, cfg.RPC, err, out)
 	}
 	fmt.Println(strings.TrimSpace(out))
 	fmt.Printf("3/3 registering fork with exact fee %d ugnot\n", work.Fee)
 	out, err = GnokeyCall(cfg.RPC, cfg.Chain, cfg.Key, cfg.Pass, cfg.Registry,
 		"RegisterFork", []string{parent, child, hash}, work.Fee)
 	if err != nil {
-		return fmt.Errorf("registration failed: %w\n%s", err, out)
+		return fmt.Errorf("fork was deployed but registration failed. If the work fee changed, re-read terms and retry palifork fork; if the child is already registered, open %s/r/%s:w/<id>. %w\n%s",
+			publicWeb(cfg.RPC), strings.TrimPrefix(cfg.Registry, "gno.land"), err, out)
 	}
 	fmt.Println(strings.TrimSpace(out))
 	fmt.Printf("Fork complete. Receipt: %s:w/<id>\n", cfg.Registry)

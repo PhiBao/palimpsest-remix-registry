@@ -7,6 +7,17 @@ import (
 	"strings"
 )
 
+// publicWeb maps an RPC URL to the matching gnoweb URL for recovery hints.
+func publicWeb(rpc string) string {
+	if strings.Contains(rpc, "127.0.0.1") || strings.Contains(rpc, "localhost") {
+		return "http://127.0.0.1:8888"
+	}
+	if strings.Contains(rpc, "testnets") {
+		return "https://latest.testnets.gno.land"
+	}
+	return "https://gno.land"
+}
+
 // runCatalog prints the registry's own rendered catalog. No hosted service.
 func runCatalog(cfg config) error {
 	if cfg.Registry == "" {
@@ -14,7 +25,8 @@ func runCatalog(cfg config) error {
 	}
 	page, err := QRender(cfg.RPC, cfg.Registry, "")
 	if err != nil {
-		return err
+		return fmt.Errorf("catalog unavailable from %s (expected the registry at %s). Try the same page in gnoweb: %s/r/%s. %w",
+			cfg.RPC, cfg.Registry, publicWeb(cfg.RPC), strings.TrimPrefix(cfg.Registry, "gno.land"), err)
 	}
 	fmt.Println(page)
 	return nil
