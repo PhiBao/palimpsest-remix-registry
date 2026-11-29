@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os/exec"
+	"strings"
 )
 
 type rpcRequest struct {
@@ -95,7 +96,7 @@ func QRender(rpc, pkgPath, renderPath string) (string, error) {
 }
 
 // GnokeyCall signs and broadcasts a realm call. Keys never leave gnokey.
-func GnokeyCall(rpc, chainID, key, pkgPath, fn string, args []string, sendUgnot int64) (string, error) {
+func GnokeyCall(rpc, chainID, key, pass, pkgPath, fn string, args []string, sendUgnot int64) (string, error) {
 	cmdArgs := []string{
 		"maketx", "call", "-insecure-password-stdin", "-quiet",
 		"-remote", rpc, "-chainid", chainID,
@@ -112,6 +113,7 @@ func GnokeyCall(rpc, chainID, key, pkgPath, fn string, args []string, sendUgnot 
 	// gnokey prompts for the key's passphrase on the terminal. The CLI does
 	// not read, store, or forward any secret itself.
 	cmd := exec.Command("gnokey", cmdArgs...)
+	cmd.Stdin = strings.NewReader(pass + "\n")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), fmt.Errorf("gnokey call failed: %w\n%s", err, string(out))
@@ -120,15 +122,16 @@ func GnokeyCall(rpc, chainID, key, pkgPath, fn string, args []string, sendUgnot 
 }
 
 // GnokeyAddPkg uploads a package directory. Keys never leave gnokey.
-func GnokeyAddPkg(rpc, chainID, key, pkgPath, pkgDir string) (string, error) {
+func GnokeyAddPkg(rpc, chainID, key, pass, pkgPath, pkgDir string) (string, error) {
 	cmdArgs := []string{
 		"maketx", "addpkg", "-insecure-password-stdin", "-quiet",
 		"-remote", rpc, "-chainid", chainID,
 		"-pkgpath", pkgPath, "-pkgdir", pkgDir,
-		"-gas-fee", "30000ugnot", "-gas-wanted", "20000000",
+		"-gas-fee", "60000ugnot", "-gas-wanted", "50000000",
 		"-max-deposit", "20000000ugnot", key,
 	}
 	cmd := exec.Command("gnokey", cmdArgs...)
+	cmd.Stdin = strings.NewReader(pass + "\n")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return string(out), fmt.Errorf("gnokey addpkg failed: %w\n%s", err, string(out))

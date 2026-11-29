@@ -3,8 +3,10 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
 
 type config struct {
@@ -12,6 +14,14 @@ type config struct {
 	Chain    string
 	Registry string
 	Key      string
+	Pass     string
+}
+
+// readPassphrase reads one line from stdin. It is held only in process memory
+// and passed directly to each gnokey invocation; it is never logged or stored.
+func readPassphrase() string {
+	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+	return strings.TrimRight(line, "\r\n")
 }
 
 func loadConfig() config {
@@ -61,6 +71,8 @@ func main() {
 		err = runCatalog(cfg)
 	case "hash":
 		err = runHash(args)
+	case "fork":
+		err = runFork(cfg, args)
 	default:
 		usage()
 		os.Exit(2)
