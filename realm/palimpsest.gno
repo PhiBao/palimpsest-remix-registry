@@ -8,6 +8,7 @@ import (
 	"chain/banker"
 	"chain/runtime"
 	"chain/runtime/unsafe"
+	"encoding/base64"
 	"strconv"
 	"strings"
 
@@ -271,4 +272,148 @@ func FilesOf(workPath string) string {
 		return ""
 	}
 	return works[id].Files
+}
+
+const selfPath = "gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1"
+const linkBase = "/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1"
+
+func pageLink(target string, label string) string {
+	return "[" + label + "](" + linkBase + ":" + target + ")"
+}
+
+func xe(s string) string {
+	s = strings.ReplaceAll(s, "&", "&amp;")
+	s = strings.ReplaceAll(s, "<", "&lt;")
+	s = strings.ReplaceAll(s, ">", "&gt;")
+	s = strings.ReplaceAll(s, "\"", "&quot;")
+	s = strings.ReplaceAll(s, "'", "&apos;")
+	return s
+}
+
+func lineageSVG(w *Work, kids []*Fork) string {
+	rows := 1 + len(kids)
+	if rows > 12 {
+		rows = 12
+	}
+	height := 30 + rows*46
+	svg := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"560\" height=\"" + n2s(int64(height)) + "\" viewBox=\"0 0 560 " + n2s(int64(height)) + "\">" +
+		"<rect width=\"560\" height=\"" + n2s(int64(height)) + "\" fill=\"" + lineage.Paper + "\"/>"
+	svg += "<rect x=\"12\" y=\"10\" width=\"536\" height=\"38\" fill=\"none\" stroke=\"" + lineage.Oxblood + "\"/>" +
+		"<text x=\"26\" y=\"35\" fill=\"" + lineage.Ink + "\" font-family=\"Georgia,serif\" font-size=\"17\">" +
+		xe("№"+n2s(w.ID)+"  "+lineage.Short(w.Title)) + "</text>"
+	for i := 0; i < rows-1 && i < len(kids); i++ {
+		y := 58 + i*46
+		svg += "<line x1=\"40\" y1=\"" + n2s(int64(y-10)) + "\" x2=\"40\" y2=\"" + n2s(int64(y+16)) + "\" stroke=\"" + lineage.Rule + "\"/>" +
+			"<rect x=\"60\" y=\"" + n2s(int64(y)) + "\" width=\"488\" height=\"34\" fill=\"none\" stroke=\"" + lineage.Rule + "\"/>" +
+			"<text x=\"74\" y=\"" + n2s(int64(y+22)) + "\" fill=\"" + lineage.Ink + "\" font-family=\"monospace\" font-size=\"12\">" +
+			xe("↳ fork №"+n2s(kids[i].ID)+"  "+lineage.Short(kids[i].ChildPath)) + "</text>"
+	}
+	return svg + "</svg>"
+}
+
+func svgImage(svg string) string {
+	return "![lineage](data:image/svg+xml;base64," +
+		base64.StdEncoding.EncodeToString([]byte(svg)) + ")"
+}
+
+func renderCatalog() string {
+	out := "# Palimpsest — the remix register\n\n" +
+		"Fork a live realm in one command. The original author stays credited — and gets paid.\n\n" +
+		"| № | Work | Maker | Forks | Fee |\n|---|---|---|---|---|\n"
+	count := 0
+	for i := int64(1); i < nextWork; i++ {
+		w, ok := works[i]
+		if !ok {
+			continue
+		}
+		count++
+		out += "| " + n2s(w.ID) + " | " + pageLink("w/"+n2s(w.ID), w.Title) +
+			" | `" + lineage.Short(w.Owner) + "` | " + n2s(int64(len(children[i]))) +
+			" | " + n2s(w.Fee) + " ugnot |\n"
+	}
+	if count == 0 {
+		return out + "\n_No works registered yet._\n\nRegister the first:\n\n" +
+			"```sh\npalifork register-work --parent <deployed-realm-path> --title 'Title'\n```\n"
+	}
+	return out + "\n" + pageLink("", "Home") + " · " + lineage.Short(selfPath) + "\n"
+}
+
+func renderWork(workID int64) string {
+	w, ok := works[workID]
+	if !ok {
+		return "# Work not found\n\nNo work has accession № " + n2s(workID) + ". " + pageLink("", "Back to catalog") + "\n"
+	}
+	kids := []*Fork{}
+	for _, fid := range children[workID] {
+		kids = append(kids, forks[fid])
+	}
+	out := "# Work № " + n2s(w.ID) + " — " + xe(w.Title) + "\n\n" +
+		"| | |\n|---|---|\n" +
+		"| Maker | `" + w.Owner + "` |\n" +
+		"| Medium | " + xe(w.Medium) + " |\n" +
+		"| Registered | block " + n2s(w.Height) + " |\n" +
+		"| Fork fee | " + n2s(w.Fee) + " ugnot |\n" +
+		"| Source | `" + w.Path + "` |\n" +
+		"| Manifest | " + xe(w.Files) + " |\n\n" +
+		"## Exhibition history\n\n"
+	if len(kids) == 0 {
+		out += "_No forks registered yet._\n\n"
+	} else {
+		out += "| Fork | Derivative | Forker | Fee |\n|---|---|---|---|\n"
+		for _, f := range kids {
+			out += "| " + pageLink("f/"+n2s(f.ID), "№"+n2s(f.ID)) +
+				" | `" + f.ChildPath + "` | `" + lineage.Short(f.Forker) +
+				"` | " + n2s(f.FeePaid) + " ugnot |\n"
+		}
+		out += "\n"
+	}
+	out += "## Lineage\n\n" + svgImage(lineageSVG(w, kids)) + "\n\n" +
+		"## Fork this work\n\n```sh\npalifork fork --parent " + w.Path + " --as <your-realm-path>\n```\n\n" +
+		"Lineage is self-attested on-chain; similarity is checked off-chain by the verifier.\n\n" +
+		pageLink("", "Back to catalog") + "\n"
+	return out
+}
+
+func renderFork(forkID int64) string {
+	f, ok := forks[forkID]
+	if !ok {
+		return "# Fork not found\n\nNo receipt № " + n2s(forkID) + ". " + pageLink("", "Back to catalog") + "\n"
+	}
+	badge := lineage.AttributionBadgeSVG("Fork №"+n2s(f.ID), f.ParentPath, f.Forker, n2s(f.ID))
+	return "# Fork receipt № " + n2s(f.ID) + "\n\n" +
+		"| | |\n|---|---|\n" +
+		"| Parent | `" + f.ParentPath + "` |\n" +
+		"| Derivative | `" + f.ChildPath + "` |\n" +
+		"| Forker | `" + f.Forker + "` |\n" +
+		"| Source hash | `" + f.Hash + "` |\n" +
+		"| Fee forwarded | " + n2s(f.FeePaid) + " ugnot |\n" +
+		"| Recorded at | block " + n2s(f.Height) + " |\n\n" +
+		"![attribution](data:image/svg+xml;base64," +
+		base64.StdEncoding.EncodeToString([]byte(badge)) + ")\n\n" +
+		"## Verify independently\n\n```sh\npython3 scripts/verify.py --child " + f.ChildPath +
+		" --registry " + selfPath + "\n```\n\n" +
+		"Lineage is self-attested on-chain; similarity is checked off-chain by the verifier.\n\n" +
+		pageLink("w/"+n2s(f.WorkID), "Back to work №"+n2s(f.WorkID)) + "\n"
+}
+
+// Render is the entire user interface, served by gnoweb.
+func Render(path string) string {
+	if path == "" {
+		return renderCatalog()
+	}
+	parts := strings.Split(path, "/")
+	if len(parts) != 2 {
+		return "# Not found\n\nUse `w/<id>` or `f/<id>`. " + pageLink("", "Back to catalog") + "\n"
+	}
+	id, err := strconv.Atoi(parts[1])
+	if err != nil || id <= 0 {
+		return "# Not found\n\nInvalid accession number. " + pageLink("", "Back to catalog") + "\n"
+	}
+	if parts[0] == "w" {
+		return renderWork(int64(id))
+	}
+	if parts[0] == "f" {
+		return renderFork(int64(id))
+	}
+	return "# Not found\n\nUse `w/<id>` or `f/<id>`. " + pageLink("", "Back to catalog") + "\n"
 }

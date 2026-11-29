@@ -1,0 +1,11 @@
+height: 0
+data: # Palimpsest — the remix register
+
+Fork a live realm in one command. The original author stays credited — and gets paid.
+
+| № | Work | Maker | Forks | Fee |
+|---|---|---|---|---|
+| 1 | [Demo Parent](/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:w/1) | `g1gmh3z93c…pyt8` | 1 | 0 ugnot |
+
+[Home](/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:) · gno.land/r…t/v1
+

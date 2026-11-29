@@ -1,0 +1,24 @@
+height: 0
+data: # Fork receipt № 1
+
+| | |
+|---|---|
+| Parent | `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:demo-parent` |
+| Derivative | `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/demo-fork` |
+| Forker | `g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8` |
+| Source hash | `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` |
+| Fee forwarded | 0 ugnot |
+| Recorded at | block 5 |
+
+![attribution](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iMTIwIiB2aWV3Qm94PSIwIDAgNTIwIDEyMCI+PHJlY3Qgd2lkdGg9IjUyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNGN0YzRUEiLz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iOCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiM3QTJFMkUiLz48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjEiIGZpbGw9IiNEOENGQkMiLz48dGV4dCB4PSIyNCIgeT0iMzQiIGZpbGw9IiMxQTE2MTEiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLHNlcmlmIiBmb250LXNpemU9IjIxIj5Gb3JrIOKEljE8L3RleHQ+PHRleHQgeD0iMjQiIHk9IjYyIiBmaWxsPSIjNkI2MjU3IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEyIj5GT1JLIOKEliAxIMK3IEZST00gZ25vLmxhbmQvcuKApnJlbnQ8L3RleHQ+PHRleHQgeD0iMjQiIHk9Ijg4IiBmaWxsPSIjMUExNjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEyIj5BVVRIT1IgZzFnbWgzejkzY+KApnB5dDg8L3RleHQ+PGNpcmNsZSBjeD0iNDk2IiBjeT0iOTIiIHI9IjUiIGZpbGw9IiNCOThBMkYiLz48L3N2Zz4=)
+
+## Verify independently
+
+```sh
+python3 scripts/verify.py --child gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/demo-fork --registry gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
+```
+
+Lineage is self-attested on-chain; similarity is checked off-chain by the verifier.
+
+[Back to work №1](/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:w/1)
+

@@ -1,0 +1,32 @@
+height: 0
+data: # Work № 1 — Demo Parent
+
+| | |
+|---|---|
+| Maker | `g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8` |
+| Medium | Gno realm |
+| Registered | block 3 |
+| Fork fee | 0 ugnot |
+| Source | `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:demo-parent` |
+| Manifest | palimpsest.gno |
+
+## Exhibition history
+
+| Fork | Derivative | Forker | Fee |
+|---|---|---|---|
+| [№1](/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:f/1) | `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/demo-fork` | `g1gmh3z93c…pyt8` | 0 ugnot |
+
+## Lineage
+
+![lineage](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NjAiIGhlaWdodD0iMTIyIiB2aWV3Qm94PSIwIDAgNTYwIDEyMiI+PHJlY3Qgd2lkdGg9IjU2MCIgaGVpZ2h0PSIxMjIiIGZpbGw9IiNGN0YzRUEiLz48cmVjdCB4PSIxMiIgeT0iMTAiIHdpZHRoPSI1MzYiIGhlaWdodD0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdBMkUyRSIvPjx0ZXh0IHg9IjI2IiB5PSIzNSIgZmlsbD0iIzFBMTYxMSIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTciPuKEljEgIERlbW8gUGFyZW50PC90ZXh0PjxsaW5lIHgxPSI0MCIgeTE9IjQ4IiB4Mj0iNDAiIHkyPSI3NCIgc3Ryb2tlPSIjRDhDRkJDIi8+PHJlY3QgeD0iNjAiIHk9IjU4IiB3aWR0aD0iNDg4IiBoZWlnaHQ9IjM0IiBmaWxsPSJub25lIiBzdHJva2U9IiNEOENGQkMiLz48dGV4dCB4PSI3NCIgeT0iODAiIGZpbGw9IiMxQTE2MTEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiPuKGsyBmb3JrIOKEljEgIGduby5sYW5kL3LigKZmb3JrPC90ZXh0Pjwvc3ZnPg==)
+
+## Fork this work
+
+```sh
+palifork fork --parent gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:demo-parent --as <your-realm-path>
+```
+
+Lineage is self-attested on-chain; similarity is checked off-chain by the verifier.
+
+[Back to catalog](/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:)
+
