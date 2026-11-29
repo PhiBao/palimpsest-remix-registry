@@ -1,6 +1,9 @@
 package palimpsest
 
 import (
+	"chain"
+	"chain/banker"
+	"strings"
 	"testing"
 
 	"gno.land/p/nt/testutils/v0"
@@ -124,5 +127,162 @@ func TestSetTermsRejectsUnknownWork(cur realm, t *testing.T) {
 	testing.SetOriginCaller(address(testAddr))
 	urequire.AbortsWithMessage(t, cur, "palimpsest: unknown work", func() {
 		SetTerms(cross(cur), "gno.land/r/"+testAddr+"/missing", 10)
+	})
+}
+
+const realmPkg = "gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1"
+const hashA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+func fundRealm() {
+	testing.IssueCoins(chain.PackageAddress(realmPkg), chain.Coins{{"ugnot", 1_000_000}})
+}
+
+func TestRegisterForkPaysAuthor(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	fundRealm()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "Gno realm", "")
+	SetTerms(cross(cur), parent, 250)
+	before := banker.NewReadonlyBanker().GetCoins(owner).AmountOf("ugnot")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 250}})
+	id := RegisterFork(cross(cur), parent, child, hashA)
+	if id != 1 {
+		t.Fatalf("expected fork id 1, got %d", id)
+	}
+	f := ForkOf(id)
+	if f.ParentPath != parent || f.ChildPath != child || f.Forker != forker.String() || f.FeePaid != 250 {
+		t.Fatalf("unexpected fork: %#v", f)
+	}
+	after := banker.NewReadonlyBanker().GetCoins(owner).AmountOf("ugnot")
+	if after-before != 250 {
+		t.Fatalf("author received %d, want 250", after-before)
+	}
+	if len(children[1]) != 1 || children[1][0] != 1 {
+		t.Fatal("child index missing")
+	}
+}
+
+func TestRegisterForkRejectsOverpay(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	fundRealm()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker2")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	SetTerms(cross(cur), parent, 100)
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 101}})
+	urequire.AbortsWithMessage(t, cur, "palimpsest: attached fee does not match work terms", func() {
+		RegisterFork(cross(cur), parent, child, hashA)
+	})
+}
+
+func TestRegisterForkRejectsUnderpay(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	fundRealm()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker3")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	SetTerms(cross(cur), parent, 100)
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{{"ugnot", 99}})
+	urequire.AbortsWithMessage(t, cur, "palimpsest: attached fee does not match work terms", func() {
+		RegisterFork(cross(cur), parent, child, hashA)
+	})
+}
+
+func TestRegisterForkAllowsFreeRegistration(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker4")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{})
+	id := RegisterFork(cross(cur), parent, child, hashA)
+	if ForkOf(id).FeePaid != 0 {
+		t.Fatal("free fork must record zero fee")
+	}
+}
+
+func TestRegisterForkRejectsDuplicateChild(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker5")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	child := "gno.land/r/" + forker.String() + "/remix/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{})
+	RegisterFork(cross(cur), parent, child, hashA)
+	urequire.AbortsWithMessage(t, cur, "palimpsest: child already registered", func() {
+		RegisterFork(cross(cur), parent, child, hashA)
+	})
+}
+
+func TestRegisterForkRejectsBadHash(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker6")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{})
+	urequire.AbortsWithMessage(t, cur, "palimpsest: source hash must be 64 lowercase hex characters", func() {
+		RegisterFork(cross(cur), parent, "gno.land/r/"+forker.String()+"/remix/v1", strings.Repeat("A", 64))
+	})
+}
+
+func TestRegisterForkRejectsForeignChildNamespace(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	owner := address(testAddr)
+	forker := testutils.TestAddress("forker7")
+	parent := "gno.land/r/" + testAddr + "/parent/v1"
+	testing.SetOriginCaller(owner)
+	RegisterWork(cross(cur), parent, "Parent", "", "")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{})
+	urequire.AbortsWithMessage(t, cur, "palimpsest: child path is not in your namespace", func() {
+		RegisterFork(cross(cur), parent, "gno.land/r/"+testAddr+"/not-yours", hashA)
+	})
+}
+
+func TestRegisterForkRejectsUnknownParent(cur realm, t *testing.T) {
+	defer resetState()
+	resetState()
+	forker := testutils.TestAddress("forker8")
+	testing.SetRealm(testing.NewUserRealm(forker))
+	testing.SetOriginCaller(forker)
+	testing.SetOriginSend(chain.Coins{})
+	urequire.AbortsWithMessage(t, cur, "palimpsest: unknown parent work", func() {
+		RegisterFork(cross(cur), "gno.land/r/"+testAddr+"/missing", "gno.land/r/"+forker.String()+"/remix/v1", hashA)
 	})
 }

@@ -5,7 +5,9 @@ package palimpsest
 
 import (
 	"chain"
+	"chain/banker"
 	"chain/runtime"
+	"chain/runtime/unsafe"
 	"strconv"
 	"strings"
 
@@ -115,4 +117,70 @@ func FeeOf(workPath string) int64 {
 		return 0
 	}
 	return works[id].Fee
+}
+
+// RegisterFork records a child realm as a derivative of a registered work and
+// forwards the exact attached fee to the work's author. The registry keeps
+// nothing: overpayment is rejected rather than silently locked.
+func RegisterFork(cur realm, parentPath, childPath, sourceHash string) int64 {
+	if !cur.IsCurrent() {
+		panic("palimpsest: stale realm value")
+	}
+	forker := cur.Previous().Address().String()
+	if !cur.Previous().IsUserCall() {
+		panic("palimpsest: fork must be a direct user call")
+	}
+	if !lineage.ValidRealmPath(childPath) {
+		panic("palimpsest: child path must be an address-namespaced realm path")
+	}
+	if lineage.NamespaceOf(childPath) != forker {
+		panic("palimpsest: child path is not in your namespace")
+	}
+	if !lineage.ValidHash(sourceHash) {
+		panic("palimpsest: source hash must be 64 lowercase hex characters")
+	}
+	workID, exists := workIDs[parentPath]
+	if !exists {
+		panic("palimpsest: unknown parent work")
+	}
+	for _, fid := range children[workID] {
+		if forks[fid].ChildPath == childPath {
+			panic("palimpsest: child already registered")
+		}
+	}
+	work := works[workID]
+	sent := unsafe.OriginSend().AmountOf("ugnot")
+	if sent != work.Fee {
+		panic("palimpsest: attached fee does not match work terms")
+	}
+	if sent > 0 {
+		b := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+		b.SendCoins(cur.Address(), address(work.Owner), chain.Coins{{"ugnot", sent}})
+		chain.Emit("FeeForwarded", "id", strconv.FormatInt(workID, 10),
+			"to", work.Owner, "amount", strconv.FormatInt(sent, 10))
+	}
+	id := nextFork
+	nextFork++
+	forks[id] = &Fork{
+		ID: id, WorkID: workID, ParentPath: parentPath, ChildPath: childPath,
+		Forker: forker, Hash: sourceHash, FeePaid: sent, Height: runtime.ChainHeight(),
+	}
+	children[workID] = append(children[workID], id)
+	chain.Emit("ForkRegistered", "id", strconv.FormatInt(id, 10),
+		"parent", parentPath, "child", childPath, "hash", sourceHash,
+		"fee", strconv.FormatInt(sent, 10))
+	return id
+}
+
+// ForkOf is a plain read for tools; returns nil when unknown.
+func ForkOf(id int64) *Fork {
+	f, ok := forks[id]
+	if !ok {
+		return nil
+	}
+	return &Fork{
+		ID: f.ID, WorkID: f.WorkID, ParentPath: f.ParentPath,
+		ChildPath: f.ChildPath, Forker: f.Forker, Hash: f.Hash,
+		FeePaid: f.FeePaid, Height: f.Height,
+	}
 }
