@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palimpsest — fee transaction flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@400&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F3EA;--ink:#1A1611;--muted:#6B6257;--rule:#D8CFBC;--accent:#7A2E2E;--gold:#B98A2F}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 24px}
+h1{font-family:'Instrument Serif',Georgia,serif;font-size:38px;font-weight:400;margin:0 0 8px}
+p.lede{color:var(--muted);font-size:15px;margin:0 0 24px}
+.frame{overflow-x:auto}svg{min-width:800px;width:100%;height:auto}
+.name{font-family:Geist,sans-serif;font-size:12px;font-weight:600;fill:var(--ink)}
+.sub{font-family:'Geist Mono',monospace;font-size:9px;fill:var(--muted)}
+.lbl{font-family:'Geist Mono',monospace;font-size:9px;fill:var(--ink)}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.14em;fill:var(--muted)}
+</style>
+</head>
+<body><main>
+<h1>Fee transaction flow</h1>
+<p class="lede">The registry retains nothing. An exact attached amount enters the realm's account and leaves for the author in the same transaction; two events make the movement checkable by anyone.</p>
+<div class="frame">
+<svg viewBox="0 0 800 360" role="img" aria-labelledby="fee-title fee-desc">
+<title id="fee-title">Palimpsest fee transaction flow</title>
+<desc id="fee-desc">A builder attaches the exact work fee to RegisterFork; the realm forwards all of it to the work author and emits FeeForwarded and ForkRegistered events.</desc>
+<defs>
+<marker id="fee-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6B6257"/></marker>
+<marker id="fee-gold" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#B98A2F"/></marker>
+</defs>
+<rect x="0" y="0" width="800" height="360" fill="#F7F3EA"/>
+<rect x="160" y="96" width="200" height="72" rx="6" fill="#F7F3EA" stroke="#7A2E2E" stroke-width="1.5"/>
+<text class="name" x="176" y="126">palimpsest/v1 realm</text><text class="sub" x="176" y="146">exact-fee guard · zero retained</text>
+<rect x="24" y="96" width="112" height="72" rx="6" fill="#F7F3EA" stroke="#1A1611"/>
+<text class="name" x="40" y="126">Builder</text><text class="sub" x="40" y="146">origin send</text>
+<rect x="408" y="96" width="152" height="72" rx="6" fill="#F7F3EA" stroke="#1A1611"/>
+<text class="name" x="424" y="126">Work author</text><text class="sub" x="424" y="146">100% of attached fee</text>
+<rect x="608" y="96" width="168" height="72" rx="6" fill="#F7F3EA" stroke="#1A1611"/>
+<text class="name" x="624" y="126">block_results</text><text class="sub" x="624" y="146">events for indexers</text>
+<!-- arrows -->
+<line x1="136" y1="132" x2="160" y2="132" stroke="#6B6257" stroke-width="1.2" marker-end="url(#fee-arrow)"/>
+<text class="lbl" x="136" y="122">fee = terms</text>
+<line x1="360" y1="132" x2="408" y2="132" stroke="#B98A2F" stroke-width="1.6" marker-end="url(#fee-gold)"/>
+<text class="lbl" x="362" y="122">send 100%</text>
+<path d="M260,168 V216 H624 V168" fill="none" stroke="#6B6257" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#fee-arrow)"/>
+<text class="lbl" x="380" y="208">FeeForwarded · ForkRegistered</text>
+<line x1="260" y1="252" x2="260" y2="300" stroke="#6B6257" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#fee-arrow)"/>
+<text class="lbl" x="272" y="284">verifier recomputes from RPC</text>
+<text class="eyebrow" x="24" y="336">ONCHAIN · TESTNET UGNOT HAS NO MONETARY VALUE · MECHANISM IS THE PROOF</text>
+</svg></div>
+</main></body></html>

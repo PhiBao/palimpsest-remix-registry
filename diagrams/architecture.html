@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palimpsest — architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F3EA;--ink:#1A1611;--muted:#6B6257;--rule:#D8CFBC;--accent:#7A2E2E;--gold:#B98A2F}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Geist,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 24px}
+h1{font-family:'Instrument Serif',Georgia,serif;font-size:38px;font-weight:400;margin:0 0 8px}
+p.lede{color:var(--muted);font-size:15px;margin:0 0 28px;max-width:680px}
+.frame{overflow-x:auto}
+svg{min-width:900px;width:100%;height:auto}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:9px;letter-spacing:.16em;fill:var(--muted)}
+.node-name{font-family:Geist,sans-serif;font-size:13px;font-weight:600;fill:var(--ink)}
+.node-sub{font-family:'Geist Mono',monospace;font-size:9px;fill:var(--muted)}
+.lbl{font-family:'Geist Mono',monospace;font-size:9px;fill:var(--muted)}
+</style>
+</head>
+<body><main>
+<h1>Palimpsest — architecture</h1>
+<p class="lede">Four components, no backend. The registry realm owns the state; the pure package is importable by other realms; the local CLI signs with the user's key; the verifier reads only public RPC.</p>
+<div class="frame">
+<svg viewBox="0 0 900 420" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">Palimpsest architecture</title>
+<desc id="arch-desc">A local CLI and standalone verifier read and write the registry realm on Gno.land; gnoweb renders the realm's own pages, and an importable pure package supplies validation and badges.</desc>
+<defs>
+<marker id="arch-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6B6257"/></marker>
+<marker id="arch-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#7A2E2E"/></marker>
+</defs>
+<rect x="0" y="0" width="900" height="420" fill="#F7F3EA"/>
+<!-- zones -->
+<rect x="24" y="64" width="240" height="296" rx="8" fill="rgba(26,22,17,0.02)" stroke="#D8CFBC" stroke-width="1"/>
+<text class="eyebrow" x="36" y="84">LOCAL · YOUR MACHINE</text>
+<rect x="300" y="64" width="330" height="296" rx="8" fill="rgba(26,22,17,0.02)" stroke="#D8CFBC" stroke-width="1"/>
+<text class="eyebrow" x="312" y="84">ONYX TESTNET · CHAIN STATE</text>
+<rect x="666" y="64" width="210" height="296" rx="8" fill="rgba(26,22,17,0.02)" stroke="#D8CFBC" stroke-width="1"/>
+<text class="eyebrow" x="678" y="84">PUBLIC VIEWS</text>
+<!-- arrows first -->
+<path d="M264,150 H300" stroke="#6B6257" stroke-width="1.2" marker-end="url(#arch-arrow)"/>
+<path d="M264,300 H300" stroke="#6B6257" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arch-arrow)"/>
+<path d="M630,150 H666" stroke="#7A2E2E" stroke-width="1.4" marker-end="url(#arch-arrow-accent)"/>
+<path d="M630,230 H666" stroke="#6B6257" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arch-arrow)"/>
+<path d="M465,252 V300" stroke="#6B6257" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arch-arrow)"/>
+<text class="lbl" x="276" y="140">sign</text>
+<text class="lbl" x="276" y="290">read</text>
+<text class="lbl" x="640" y="140">qrender</text>
+<text class="lbl" x="640" y="220">qfile/qeval</text>
+<text class="lbl" x="474" y="282">imports</text>
+<!-- nodes -->
+<g><rect x="36" y="120" width="228" height="60" rx="6" fill="#F7F3EA" stroke="#1A1611" stroke-width="1"/>
+<rect x="36" y="120" width="52" height="16" rx="2" fill="#F7F3EA" stroke="#D8CFBC"/><text class="eyebrow" x="62" y="132">CLI</text>
+<text class="node-name" x="48" y="158">palifork</text><text class="node-sub" x="48" y="172">Go · gnokey subprocesses</text></g>
+<g><rect x="36" y="270" width="228" height="60" rx="6" fill="#F7F3EA" stroke="#1A1611" stroke-width="1"/>
+<rect x="36" y="270" width="52" height="16" rx="2" fill="#F7F3EA" stroke="#D8CFBC"/><text class="eyebrow" x="62" y="282">PROOF</text>
+<text class="node-name" x="48" y="308">verify.py</text><text class="node-sub" x="48" y="322">Python · RPC only</text></g>
+<g><rect x="300" y="120" width="330" height="60" rx="6" fill="#F7F3EA" stroke="#7A2E2E" stroke-width="1.5"/>
+<rect x="300" y="120" width="64" height="16" rx="2" fill="#F7F3EA" stroke="#D8CFBC"/><text class="eyebrow" x="332" y="132">REALM</text>
+<text class="node-name" x="312" y="158">palimpsest/v1</text><text class="node-sub" x="312" y="172">works · terms · forks · fees · Render</text></g>
+<g><rect x="300" y="230" width="330" height="60" rx="6" fill="#F7F3EA" stroke="#1A1611" stroke-width="1"/>
+<rect x="300" y="230" width="44" height="16" rx="2" fill="#F7F3EA" stroke="#D8CFBC"/><text class="eyebrow" x="322" y="242">PKG</text>
+<text class="node-name" x="312" y="268">lineage/v1</text><text class="node-sub" x="312" y="282">validation · SVG badge · importable</text></g>
+<g><rect x="666" y="120" width="210" height="60" rx="6" fill="#F7F3EA" stroke="#1A1611" stroke-width="1"/>
+<text class="node-name" x="678" y="150">gnoweb</text><text class="node-sub" x="678" y="166">catalog · plate · receipt</text></g>
+<g><rect x="666" y="210" width="210" height="60" rx="6" fill="#F7F3EA" stroke="#1A1611" stroke-width="1"/>
+<text class="node-name" x="678" y="240">GnoScan / RPC</text><text class="node-sub" x="678" y="256">events · tx hashes</text></g>
+<text class="eyebrow" x="36" y="392">NO BACKEND · NO HOSTED SERVICE · NO SECRETS ON A SERVER</text>
+</svg></div>
+</main></body></html>

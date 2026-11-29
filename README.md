@@ -53,6 +53,14 @@ Frontend = gnoweb rendering of the registry realm; CLI = local Go binary; chain 
 
 Data flow: author `RegisterWork` → optional `SetTerms`; builder `palifork fork` → `vm/qfile` source listing → per-file fetch → canonical hash → local scaffold → `addpkg` → `RegisterFork(parent, child, hash)` with exact attached fee → realm forwards 100% to author via `banker`. Reads are JSON strings for the CLI; UI is Markdown + data-URI SVG.
 
+Three diagrams answer real questions ([source HTML](diagrams/)):
+
+![Architecture](docs/review/diagram-architecture.png)
+
+![Fork flow](docs/review/diagram-fork-flow.png)
+
+![Fee transaction flow](docs/review/diagram-fee-flow.png)
+
 ## Running
 
 ```sh
