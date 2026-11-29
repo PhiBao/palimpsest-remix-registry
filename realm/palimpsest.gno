@@ -88,3 +88,31 @@ func RegisterWork(cur realm, workPath, title, medium, filesCSV string) int64 {
 	chain.Emit("WorkRegistered", "id", strconv.FormatInt(id, 10), "path", workPath, "owner", caller)
 	return id
 }
+
+// SetTerms lets a work owner set the exact ugnot fee a fork must attach.
+// Terms apply to forks registered after the change, never retroactively.
+func SetTerms(cur realm, workPath string, fee int64) {
+	caller := callerOf(cur)
+	if fee < 0 {
+		panic("palimpsest: fee cannot be negative")
+	}
+	id, exists := workIDs[workPath]
+	if !exists {
+		panic("palimpsest: unknown work")
+	}
+	w := works[id]
+	if w.Owner != caller {
+		panic("palimpsest: only the work owner may set terms")
+	}
+	w.Fee = fee
+	chain.Emit("TermsSet", "id", strconv.FormatInt(id, 10), "fee", strconv.FormatInt(fee, 10))
+}
+
+// FeeOf is a plain read for tools and other realms; it returns 0 for unknown works.
+func FeeOf(workPath string) int64 {
+	id, exists := workIDs[workPath]
+	if !exists {
+		return 0
+	}
+	return works[id].Fee
+}
