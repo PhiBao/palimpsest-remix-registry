@@ -146,27 +146,37 @@ func runVerify(cfg config, args []string) error {
 	if err != nil {
 		return err
 	}
-	oldName := ""
-	for _, src := range parentFiles {
-		if oldName = declaredPackage(src); oldName != "" {
-			break
-		}
-	}
-	deployed := map[string][]byte{}
+	oldName := declaredPackageOf(parentFiles)
+	renamed := map[string][]byte{}
 	for name, src := range parentFiles {
-		deployed[name] = renamePackage(src, oldName, childName)
+		renamed[name] = renamePackage(src, oldName, childName)
 	}
-	hash := CanonicalHash(deployed)
+	hash := CanonicalHash(renamed)
 	check("canonical source hash", hash == rec.Fork.Hash,
 		fmt.Sprintf("computed %s, registry %s", hash, rec.Fork.Hash))
-	sameNames := len(childFiles) == len(deployed)
-	for name := range deployed {
+
+	expected := map[string][]byte{}
+	for name, src := range renamed {
+		expected[name] = src
+	}
+	_, hasImportedModule := childFiles["attribution.gno"]
+	if hasImportedModule {
+		expected["attribution.gno"] = []byte(attributionModule(
+			childName, rec.Fork.ParentPath, rec.Work.Owner, rec.Fork.Hash, rec.Work.ID))
+		check("attribution module matches registry record",
+			string(childFiles["attribution.gno"]) == string(expected["attribution.gno"]),
+			fmt.Sprintf("child %s imports %s", childName, lineagePackage))
+	} else {
+		fmt.Println("NOTE legacy bundle: no attribution.gno (fork predates the imported lineage module)")
+	}
+	sameNames := len(childFiles) == len(expected)
+	for name := range expected {
 		if _, ok := childFiles[name]; !ok {
 			sameNames = false
 		}
 	}
-	check("child file set matches parent after rename", sameNames,
-		fmt.Sprintf("parent %d files, child %d files", len(deployed), len(childFiles)))
+	check("child file set matches expected bundle", sameNames,
+		fmt.Sprintf("expected %d files, child %d files", len(expected), len(childFiles)))
 	check("fee recorded", rec.Fork.Fee >= 0,
 		fmt.Sprintf("%d ugnot forwarded to %s", rec.Fork.Fee, rec.Work.Owner))
 	fmt.Printf("Evidence: %s:w/%d and %s:w/%d\n", cfg.Registry, rec.Work.ID, cfg.Registry, rec.Fork.ID)

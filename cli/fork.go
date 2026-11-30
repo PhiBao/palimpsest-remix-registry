@@ -150,20 +150,21 @@ func runFork(cfg config, args []string) error {
 	if err != nil {
 		return err
 	}
-	oldName := ""
-	for _, src := range files {
-		if oldName = declaredPackage(src); oldName != "" {
-			break
-		}
-	}
-	if oldName == "" {
+	if declaredPackageOf(files) == "" {
 		return fmt.Errorf("could not read package declaration from parent source")
 	}
-	deployed := map[string][]byte{}
+	// The hash covers the exact bundle that will be deployed, including the
+	// attribution module that imports p/lineage/v1. The child name is known
+	// before hashing; the registry id is not, so the module uses the parent's
+	// work id as a stable citation label.
+	preHash := map[string][]byte{}
 	for name, src := range files {
-		deployed[name] = renamePackage(src, oldName, childName)
+		preHash[name] = append([]byte{}, src...)
 	}
-	hash := CanonicalHash(deployed)
+	placeholder := ExpectedBundle(preHash, childName, parent, work.Owner, strings.Repeat("0", 64), work.ID)
+	delete(placeholder, "attribution.gno")
+	hash := CanonicalHash(placeholder)
+	deployed := ExpectedBundle(preHash, childName, parent, work.Owner, hash, work.ID)
 	dir := filepath.Join("forks", childName)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -177,7 +178,8 @@ func runFork(cfg config, args []string) error {
 			return err
 		}
 	}
-	attr := fmt.Sprintf("# Attribution\n\n- Parent: `%s`\n- Parent author: `%s`\n- Registry: `%s`\n- Canonical source hash (deployed bundle): `%s`\n- Fork path: `%s`\n- Package declaration renamed from `%s` to `%s` to match the child path.\n\nLineage is registered on-chain. The verifier re-fetches both sources from RPC, applies the same rename, and recomputes this hash independently.\n",
+	oldName := declaredPackageOf(files)
+	attr := fmt.Sprintf("# Attribution\n\n- Parent: `%s`\n- Parent author: `%s`\n- Registry: `%s`\n- Canonical source hash (parent bundle): `%s`\n- Fork path: `%s`\n- Package declaration renamed from `%s` to `%s` to match the child path.\n- `attribution.gno` imports `p/lineage/v1` and serves the parent, hash and author from the child itself.\n\nLineage is registered on-chain. The verifier re-fetches both sources from RPC, applies the same rename, and recomputes this hash independently.\n",
 		parent, work.Owner, cfg.Registry, hash, child, oldName, childName)
 	if err := os.WriteFile(filepath.Join(dir, "ATTRIBUTION.md"), []byte(attr), 0o644); err != nil {
 		return err
