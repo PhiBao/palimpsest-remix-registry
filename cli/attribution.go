@@ -2,7 +2,18 @@ package main
 
 import (
 	"fmt"
+	"sort"
+	"strings"
 )
+
+func sortedKeys(m map[string][]byte) string {
+	names := make([]string, 0, len(m))
+	for name := range m {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return strings.Join(names, ", ")
+}
 
 const lineagePackage = "gno.land/p/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/lineage/v1"
 

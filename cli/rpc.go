@@ -81,6 +81,35 @@ func QueryRPC(rpc, path, data string) (string, error) {
 	return string(decoded), nil
 }
 
+// RPCStatus reads the node's chain id and latest height.
+func RPCStatus(rpc string) (chainID, height string, err error) {
+	body, err := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "id": 1, "method": "status", "params": map[string]any{},
+	})
+	if err != nil {
+		return "", "", err
+	}
+	resp, err := http.Post(rpc, "application/json", bytes.NewReader(body))
+	if err != nil {
+		return "", "", err
+	}
+	defer resp.Body.Close()
+	var parsed struct {
+		Result struct {
+			NodeInfo struct {
+				Network string `json:"network"`
+			} `json:"node_info"`
+			SyncInfo struct {
+				Height string `json:"latest_block_height"`
+			} `json:"sync_info"`
+		} `json:"result"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
+		return "", "", err
+	}
+	return parsed.Result.NodeInfo.Network, parsed.Result.SyncInfo.Height, nil
+}
+
 // QFile fetches one source file (or a file listing when name is empty).
 func QFile(rpc, pkgPath, name string) (string, error) {
 	target := pkgPath

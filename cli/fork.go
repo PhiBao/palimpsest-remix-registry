@@ -100,6 +100,7 @@ func declaredPackage(src []byte) string {
 // the user's own namespace, and registers the lineage with the exact fee.
 func runFork(cfg config, args []string) error {
 	parent, child := "", ""
+	dryRun := false
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
 		case "--parent":
@@ -112,6 +113,8 @@ func runFork(cfg config, args []string) error {
 			if i < len(args) {
 				child = args[i]
 			}
+		case "--dry-run":
+			dryRun = true
 		}
 	}
 	if parent == "" || child == "" {
@@ -120,7 +123,9 @@ func runFork(cfg config, args []string) error {
 	if cfg.Registry == "" {
 		return fmt.Errorf("set PALIMPSEREST_REGISTRY to the deployed registry path")
 	}
-	cfg.Pass = readPassphrase()
+	if !dryRun {
+		cfg.Pass = readPassphrase()
+	}
 	work, err := readWork(cfg, parent)
 	if err != nil {
 		return err
@@ -165,6 +170,17 @@ func runFork(cfg config, args []string) error {
 	delete(placeholder, "attribution.gno")
 	hash := CanonicalHash(placeholder)
 	deployed := ExpectedBundle(preHash, childName, parent, work.Owner, hash, work.ID)
+	if dryRun {
+		fmt.Println("DRY RUN — nothing signed, nothing deployed, nothing registered")
+		fmt.Printf("parent: %s (work №%d, author %s, fee %d ugnot)\n", parent, work.ID, work.Owner, work.Fee)
+		fmt.Printf("child: %s (package %s)\n", child, childName)
+		fmt.Printf("source files: %s\n", sortedKeys(preHash))
+		fmt.Printf("source hash: %s\n", hash)
+		fmt.Printf("bundle: %d files including attribution.gno importing %s\n", len(deployed), lineagePackage)
+		fmt.Printf("deploy command: gnokey maketx addpkg -pkgpath %s -pkgdir forks/%s\n", child, childName)
+		fmt.Printf("receipt after real run: %s:f/<id>\n", cfg.Registry)
+		return nil
+	}
 	dir := filepath.Join("forks", childName)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err

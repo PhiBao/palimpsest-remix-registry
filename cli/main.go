@@ -54,6 +54,7 @@ Usage:
   palifork register-work --parent P --title T [--medium M] [--files F]
   palifork set-terms --parent P --fee N
   palifork fork --parent P --as C
+  palifork doctor
   palifork verify --child C [--registry R]`)
 }
 
@@ -79,6 +80,8 @@ func main() {
 		err = runSetTerms(cfg, args)
 	case "verify":
 		err = runVerify(cfg, args)
+	case "doctor":
+		err = runDoctor(cfg)
 	default:
 		usage()
 		os.Exit(2)
