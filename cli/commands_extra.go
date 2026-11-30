@@ -30,6 +30,17 @@ type lineageRecord struct {
 	Work lineageWork `json:"work"`
 }
 
+// manifestFromListing keeps only source files from a vm/qfile directory listing.
+func manifestFromListing(listing string) string {
+	names := []string{}
+	for _, name := range strings.Fields(listing) {
+		if strings.HasSuffix(name, ".gno") {
+			names = append(names, name)
+		}
+	}
+	return strings.Join(names, ",")
+}
+
 func flagValue(args []string, name string) string {
 	for i := 0; i < len(args); i++ {
 		if args[i] == name && i+1 < len(args) {
@@ -47,6 +58,15 @@ func runRegisterWork(cfg config, args []string) error {
 	}
 	medium := flagValue(args, "--medium")
 	files := flagValue(args, "--files")
+	if files == "" {
+		listing, err := QFile(cfg.RPC, parent, "")
+		if err == nil {
+			files = manifestFromListing(listing)
+			if files != "" {
+				fmt.Printf("Manifest read from chain: %s\n", files)
+			}
+		}
+	}
 	cfg.Pass = readPassphrase()
 	argsForChain := []string{parent, title, medium, files}
 	out, err := GnokeyCall(cfg.RPC, cfg.Chain, cfg.Key, cfg.Pass, cfg.Registry,
