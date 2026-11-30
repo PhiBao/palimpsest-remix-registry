@@ -6,6 +6,8 @@
 | Unit/integration behavior: ownership, fee guards, duplicates, namespaces, JSON reads, balance delta | All `gno test` green | `realm/palimpsest_test.gno`, `package/lineage_test.gno` |
 | Core flow on local gnodev | Real fork deployed + registered | `docs/local-fork.md` |
 | Core flow on Onyx testnet | Real fork with 1000 ugnot forwarded in the same tx | `docs/onyx-demo.md`, tx `3eVAky…8Q=` |
+| Second-generation fork with imported lineage module | PASS on Onyx: child imports `p/lineage/v1`; both verifiers all-PASS; legacy fork still verifies | `docs/upgrade-results.md`, tx `vQxy47…g=` |
+| CLI doctor / dry-run | PASS on Onyx: all doctor checks green; dry-run produced plan with no signing | `docs/upgrade-results.md` |
 | Independent verification | All checks PASS from public RPC, exit 0; negative case fails correctly | `scripts/verify.py` output in `docs/onyx-demo.md`, T14 negative run |
 | Browser design review | First pass FAIL (mobile tables), fixed, second pass PASS at 390/1440 px | `docs/design-review.md`, `docs/review/` |
 | Founder direction approval | Gate 1 and Gate 2 approved by the founder | discovery notes |
