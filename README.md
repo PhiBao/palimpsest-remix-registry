@@ -5,7 +5,7 @@
 **Fork a live Gno realm in one command — the original author stays credited, and gets paid.**
 
 - **Live app:** https://onyx.testnets.gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
-- **Demo video:** [watch the 85-second demo](demo/palimpsest-demo.mp4) (subtitles: `demo/palimpsest-demo.srt`; script and shot list in `docs/video-main.md`)
+- **Demo video:** [watch the 85-second demo](demo/palimpsest-demo.mp4) (subtitles: `demo/palimpsest-demo.srt`)
 - **Try it in 60 seconds:**
   1. Open the [catalog](https://onyx.testnets.gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1) and read a work plate.
   2. Run `PALIMPSEREST_REGISTRY=gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1 palifork doctor` then `palifork fork --dry-run --parent <work-path> --as <your-path>`.
@@ -94,7 +94,7 @@ Live: the catalog URL above. Flow: open work plate → run `palifork fork` (or r
 | Author paid on fork | **Real, live (testnet ugnot)** | bank transfers + `FeeForwarded` event, tx in `docs/onyx-demo.md` |
 | Lineage/hash verifiable independently | **Real** | `scripts/verify.py` all-PASS from public RPC |
 | Similarity of sources | **Computed off-chain** | verifier re-fetches both sources and applies the package rename |
-| Video | **Script only** | founder records; no generated video/voiceover |
+| Video | **Real, generated** | `demo/palimpsest-demo.mp4`, 1080p, real Onyx pages and real transactions |
 | No mocked functionality | — | there are no fixtures in the core flow; all tests use `gnodev`, all demos use Onyx |
 
 ## Security and reliability

@@ -17,7 +17,7 @@ All requests issued with plain `curl -L`, no cookies, no auth headers, no GitHub
 | Onyx RPC `/status` | 200 |
 
 Need-me:
-- Demo video URL: **not yet available** — scripted only; founder records/uploads. Add to README and submission draft once uploaded, then re-check logged-out.
+- Demo video: `demo/palimpsest-demo.mp4` and `demo/palimpsest-demo.srt`, present in the repo; script material removed. Upload the MP4 to the form before submitting.
 - Submission form field labels behind DoraHacks login: founder confirms exact labels at submission time (draft in `docs/submission-draft.md`).
 
 Nothing in AGENTS.md §23 is left implicit: live deployment ✓, public repo with commit history + README + `.env.example` ✓, demo video script ✓ (recording needs-me), technical walkthrough not requested by this event (proof is the README + verifier) ✓, proof links ✓, sponsor write-ups n/a (no sponsors) ✓, fallback recording script ✓, Q&A ✓, access check ✓.

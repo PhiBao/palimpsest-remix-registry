@@ -12,7 +12,7 @@ Source of fields: the public submission-requirements text on the event page (the
 | GitHub link | https://github.com/PhiBao/palimpsest-remix-registry |
 | Live deployment link | https://onyx.testnets.gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1 |
 | Deployed contract / package | `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1` and importable `gno.land/p/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/lineage/v1` |
-| Demo video | Script in `docs/video-main.md` — **needs-me: founder records and uploads**; paste URL here |
+| Demo video | `demo/palimpsest-demo.mp4` (85 s, 1080p, human narration, subtitles) |
 | Team | Single builder (pseudonymous handle PhiBao on GitHub); KYC only if selected |
 | Partner prizes | None exist for this event — no field to fill; DoraHacks is host only |
 | Anything else | README is at the repo root; proof log `docs/onyx-demo.md`; verifier `scripts/verify.py` |
