@@ -1,0 +1,89 @@
+1
+00:00:00,100 --> 00:00:04,450
+Gno dot land publishes every contract as readable source.
+
+2
+00:00:04,400 --> 00:00:08,242
+But when someone copies it, the author disappears.
+
+3
+00:00:08,242 --> 00:00:10,571
+This is Palimpsest.
+
+4
+00:00:10,571 --> 00:00:13,528
+It puts the author back and pays them.
+
+5
+00:00:14,129 --> 00:00:17,868
+A builder can copy deployed code in one command.
+
+6
+00:00:17,818 --> 00:00:21,503
+The chain has no record of where the new realm came from.
+
+7
+00:00:21,503 --> 00:00:25,240
+The original author gets no credit and no share.
+
+8
+00:00:25,859 --> 00:00:29,103
+Here is the live registry on the testnet.
+
+9
+00:00:29,053 --> 00:00:32,360
+Every entry is a work somebody published.
+
+10
+00:00:32,360 --> 00:00:36,709
+Open one and you see who made it and how many times it has been
+forked.
+
+11
+00:00:37,329 --> 00:00:43,294
+Open a work and you get the maker, the fork fee, and a family tree
+drawn straight from chain state.
+
+12
+00:00:43,244 --> 00:00:48,231
+The page is rendered by the realm itself, so there is no app to
+install.
+
+13
+00:00:48,839 --> 00:00:51,132
+This is a real fork.
+
+14
+00:00:51,082 --> 00:00:54,507
+The author and the forker are different addresses.
+
+15
+00:00:54,507 --> 00:01:00,067
+A fee of fifteen hundred ugnot moved from one to the other inside a
+single transaction.
+
+16
+00:01:00,689 --> 00:01:03,125
+Anyone can check it later.
+
+17
+00:01:03,075 --> 00:01:09,795
+The verifier takes both source bundles from public chain data,
+rebuilds the hash, and reads the payment event.
+
+18
+00:01:09,795 --> 00:01:13,284
+It needs no account and no trust in our page.
+
+19
+00:01:13,909 --> 00:01:18,807
+Palimpsest turns a copy into a credited, paid, checkable act.
+
+20
+00:01:18,757 --> 00:01:22,000
+Timeless code, now with a paper trail.
+
+21
+00:01:22,000 --> 00:01:24,290
+Try palifork fork.
+

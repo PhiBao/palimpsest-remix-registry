@@ -1,4 +1,6 @@
-# Main demo video script (founder records; agent does NOT generate video)
+# Main demo video
+
+The finished 85-second 1080p video is at `demo/palimpsest-demo.mp4` with burned-in subtitles and a sidecar `demo/palimpsest-demo.srt`. It was rendered with the `open-video-demo` toolkit from `~/open-video-demo` using the project `videos/palimpsest-demo`; its `script/story.json` is the shot list below. The original script (kept for the founder's own recording option) follows.
 
 Length target: 100 s (within the event's conservative unpublished limit of 60–120 s). Human voice throughout, no AI voiceover, no sped-up footage, real Onyx deployment only.
 
