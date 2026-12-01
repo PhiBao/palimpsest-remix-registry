@@ -1,4 +1,4 @@
-<img src="assets/mark.svg" alt="Palimpsest layered-page mark" width="56">
+<img src="assets/logo.png" alt="Palimpsest layered-page logo" width="72">
 
 # Palimpsest
 
