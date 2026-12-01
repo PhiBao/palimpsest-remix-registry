@@ -89,7 +89,8 @@ Live: the catalog URL above. Flow: open work plate → run `palifork fork` (or r
 | Realm + package deployed and working | **Real, live** | deploy txs in `docs/onyx.md`; gnoweb HTTP 200 |
 | Fork of a deployed realm | **Real, live** | child realm + `ForkRegistered` event |
 | Child imports `p/lineage/v1` | **Real, live** | `attribution.gno` in `…/lineagefork`, verified by both verifiers |
-| Independent author/forker | **Not done — needs-me** | disclosed in `docs/upgrade-results.md` |
+| Cross-address fee payment (different author and forker keys) | **Real, live — builder-run test** | `docs/cross-address.md`, tx `ZuPJqO68…es=` |
+| Independent author/forker from the community | **Not done — needs-me** | disclosed in `docs/cross-address.md`; two builder-created keys are not independent usage |
 | Author paid on fork | **Real, live (testnet ugnot)** | bank transfers + `FeeForwarded` event, tx in `docs/onyx-demo.md` |
 | Lineage/hash verifiable independently | **Real** | `scripts/verify.py` all-PASS from public RPC |
 | Similarity of sources | **Computed off-chain** | verifier re-fetches both sources and applies the package rename |
