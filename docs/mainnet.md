@@ -17,7 +17,8 @@ Deadline: Friday, December 18, 2026 01:00 UTC. Rule update: builds must be deplo
 ## Realm — submitted, in review queue
 - Path: `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1`
 - Submit tx: `ITume2xaSpA127cHLEX3zAsjsW8Fsy0Bdpm9w21wPZ8=` at height 2211246 (2026-12-11 ~17:52 UTC)
-- Status at 2026-12-11T21:05Z: `in review queue` at https://gpas.gno.land/
+- Status at 2026-12-12T06:51Z: still `in review queue` at https://gpas.gno.land/ (parked list position 47 of 100; the queue tripled after the screening payments)
+- Compatibility check: mainnet realms enabled on 2026-12-11/12 (e.g. `stemma/lineage`) use the same `func X(cur realm, ...)` / `cross(cur)` crossing style as this realm, so the delay is review throughput, not a compile incompatibility.
 - Enabling lag after verdict is ~1 hour (observed on the package and other realms).
 - Expected gnoweb URL once enabled: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
 
