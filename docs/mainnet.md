@@ -22,9 +22,12 @@ Deadline: Friday, December 18, 2026 01:00 UTC. Rule update: builds must be deplo
 - gnoweb: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1 — HTTP 200
 - Balance after realm enabling: `46440400ugnot`
 
-## Smoke registration — pending chain resume
+## Smoke registration — committed after chain resume
 - A `RegisterWork` call for this realm was simulated successfully (returns work id 1) and broadcast into the mempool on 2026-12-15.
-- At that moment the chain halted at height 2300800 (last block time 2026-12-15T09:16:26Z; indexer agrees), so the transaction has not committed yet and the catalog is still empty. It should commit when the chain resumes; do not rebroadcast with sequence 2 meanwhile (duplicate/unauthorized errors are expected while it is pending).
+- The chain halted at height 2300800 (last block time 2026-12-15T09:16:26Z; indexer agrees) and resumed later that day. The pending transaction committed on resume: by 2026-12-15T11:06Z the catalog contained work № 1 and the account sequence had advanced to 3. Its broadcast response was lost during the halt, so no tx hash was captured for that first call; the committed state (work № 1, balance delta 237300 ugnot = 30000 gas fee + 207300 storage deposit) is the evidence.
+- `SetTerms(1000)` then committed as tx `Uu0Bc0KQFoqpMCpbo9cRd1IlvsFVnNLVTcW5PAJcZAc=` at height 2302419 (`TermsSet` event, fee 1000).
+- Final catalog: work № 1 "Registry as parent", owner = deployer address, fee 1000 ugnot, forks 0. Work plate https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1:w/1 — HTTP 200.
+- Balance after smoke registration and terms: `46172100ugnot`.
 
 ## Lines for DoraHacks (paste at top of Edit > Details once realm is live)
 ```
@@ -32,4 +35,4 @@ Mainnet deployment link: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5y
 Mainnet realm or package path: gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
 ```
 
-The 2-hour monitor keeps checking the smoke registration (see above) until the Dec 18 deadline. Nothing has been edited on DoraHacks by the agent — paste the two lines above and save before 2026-12-18T01:00Z.
+Mainnet deployment is complete. Nothing has been edited on DoraHacks by the agent — paste the two lines above and save before 2026-12-18T01:00Z.
