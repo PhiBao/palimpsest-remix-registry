@@ -14,13 +14,17 @@ Deadline: Friday, December 18, 2026 01:00 UTC. Rule update: builds must be deplo
 - Verified live: `vm/qfile` returns `gnomod.toml`, `lineage.gno`, `lineage_test.gno`
 - Balance after enabling: `49222100ugnot`
 
-## Realm — submitted, in review queue
+## Realm — LIVE on mainnet
 - Path: `gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1`
 - Submit tx: `ITume2xaSpA127cHLEX3zAsjsW8Fsy0Bdpm9w21wPZ8=` at height 2211246 (2026-12-11 ~17:52 UTC)
-- Status at 2026-12-12T06:51Z: still `in review queue` at https://gpas.gno.land/ (parked list position 47 of 100; the queue tripled after the screening payments)
-- Compatibility check: mainnet realms enabled on 2026-12-11/12 (e.g. `stemma/lineage`) use the same `func X(cur realm, ...)` / `cross(cur)` crossing style as this realm, so the delay is review throughput, not a compile incompatibility.
-- Enabling lag after verdict is ~1 hour (observed on the package and other realms).
-- Expected gnoweb URL once enabled: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
+- Review queue until 2026-12-15; gpas status `passed` by 2026-12-15T09:35Z
+- Verified live 2026-12-15T09:35Z: `vm/qrender` returns the catalog ("Palimpsest — the remix register", empty accession register), `vm/qfile` returns `gnomod.toml`, `palimpsest.gno`, `palimpsest_test.gno`
+- gnoweb: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1 — HTTP 200
+- Balance after realm enabling: `46440400ugnot`
+
+## Smoke registration — pending chain resume
+- A `RegisterWork` call for this realm was simulated successfully (returns work id 1) and broadcast into the mempool on 2026-12-15.
+- At that moment the chain halted at height 2300800 (last block time 2026-12-15T09:16:26Z; indexer agrees), so the transaction has not committed yet and the catalog is still empty. It should commit when the chain resumes; do not rebroadcast with sequence 2 meanwhile (duplicate/unauthorized errors are expected while it is pending).
 
 ## Lines for DoraHacks (paste at top of Edit > Details once realm is live)
 ```
@@ -28,4 +32,4 @@ Mainnet deployment link: https://gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5y
 Mainnet realm or package path: gno.land/r/g1gmh3z93ctrrvvmx5p33y6laaqd0fk9mz5ypyt8/palimpsest/v1
 ```
 
-An hourly monitor checks enablement and will finish the smoke registration and this file when the realm goes live. Nothing has been edited on DoraHacks by the agent.
+The 2-hour monitor keeps checking the smoke registration (see above) until the Dec 18 deadline. Nothing has been edited on DoraHacks by the agent — paste the two lines above and save before 2026-12-18T01:00Z.
